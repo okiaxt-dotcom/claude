@@ -1,0 +1,774 @@
+════════════════════════════════════════════════════════════════════════════════
+   DGX TOKEN PLATFORM v6 — COMPLETE BUILD BRIEF (A to Z)
+   For Developer Handoff | Domain: d0g-x.xyz | Hostinger PHP/MySQL
+════════════════════════════════════════════════════════════════════════════════
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+1. PROJECT OVERVIEW
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Platform Type : DGX Token Sell + Migration Platform
+Domain        : https://d0g-x.xyz
+Hosting       : Hostinger Shared Hosting (PHP 8.1+, MySQL)
+DB Name       : u538602678_etron
+DB User       : u538602678_etron
+DB Pass       : QQcc2323@$@$
+DB Host       : localhost
+Admin URL     : /admin/
+Tech Stack    : PHP (no framework), MySQL PDO, Vanilla JS, CSS Custom Properties
+Icon Policy   : SVG ONLY — zero Font Awesome, zero emoji in UI elements
+Phase System  : AUTO — Old Phase until 18 Apr 2026 23:59 PKT → New Phase starts 19 Apr 00:00 PKT
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+2. PHASE SYSTEM (CRITICAL)
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+OLD PHASE (until 18 Apr 2026 23:59 PKT):
+  - Fixed 50,000 DGX tokens per sell order
+  - Token price: $0.0735 per DGX (from DB setting: token_price)
+  - Fee: % based (from DB setting: fee_pct = 35-40%)
+  - Fee paid in ETH, calculated at live ETH rate
+  - Delivery: 7 business days
+  - UI: Simple 6-step wizard
+
+NEW PHASE (from 19 Apr 2026 00:00 PKT → 30 Apr 2026 23:59 PKT):
+  - User chooses: SELL or MIGRATE
+  - Min: 100,000 DGX — Max: 5,000,000 DGX (variable amount)
+  - Token price: $0.0735 per DGX
+  - Processing fee: 0.48–0.50 ETH (fixed range, random within range)
+  - Delivery: within 12 hours
+  - Migration: FREE, tokens sent to EVM address 3-9 months after mainnet
+  - UI: Choice screen → then separate wizard for Sell OR Migrate
+  - IMPORTANT: Sell option described FIRST, Migration described SECOND
+
+PHASE DETECTION (api/functions.php):
+  define('P2_START_UTC', 1745002800); // 18 Apr 2026 19:00 UTC = 19 Apr 00:00 PKT
+  define('P2_END_UTC',   1746032399); // 30 Apr 2026 18:59 UTC = 30 Apr 23:59 PKT
+
+  function getPhase(): string {
+      $mode = getSetting('phase_mode', 'auto'); // from DB settings table
+      if ($mode === 'new') return 'new';
+      if ($mode === 'old') return 'old';
+      $now = time();
+      return ($now >= P2_START_UTC && $now <= P2_END_UTC) ? 'new' : 'old';
+  }
+
+PHASE SWITCH: Automatic at P2_START_UTC. Admin can force via DB setting phase_mode = 'old'/'new'/'auto'
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+3. DESIGN SYSTEM (ALL PAGES MUST FOLLOW THIS)
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+COLOR PALETTE (CSS Variables in :root):
+  --bg0:   #020209    (darkest background)
+  --bg1:   #07071a    (page background)
+  --bg2:   #0d0d26    (card background)
+  --bg3:   #111130    (elevated card)
+  --card:  #0d0d26    (card bg)
+  --b:     rgba(99,102,241,.15)   (border default)
+  --b2:    rgba(99,102,241,.08)   (border subtle)
+  --bh:    rgba(99,102,241,.4)    (border hover)
+  --t1:    #f8f8ff    (text primary)
+  --t2:    #c0c0e0    (text secondary)
+  --t3:    #8080aa    (text muted)
+  --t4:    #4a4a6a    (text disabled)
+  --p:     #6366f1    (primary purple)
+  --p2:    #818cf8    (primary light)
+  --gp:    linear-gradient(135deg, #6366f1, #8b5cf6)  (gradient primary)
+  --green: #10b981
+  --red:   #ef4444
+  --yellow:#f59e0b
+  --c:     #22d3ee    (cyan accent)
+  --mono:  'JetBrains Mono', monospace
+  --ffd:   'Syne', sans-serif   (display font)
+
+FONTS:
+  Google Fonts:
+  - Syne (400,600,700,800,900) — headings, numbers
+  - DM Sans (300,400,500,600,700) — body text
+  - JetBrains Mono (400,600) — addresses, tracking IDs, code
+
+SPACING SYSTEM:
+  --r:   10px  (radius small)
+  --rl:  14px  (radius large)
+  --rx:  20px  (radius xlarge)
+
+BUTTONS:
+  .btn              base button
+  .btn-primary      gradient bg (#6366f1 → #8b5cf6)
+  .btn-ghost        transparent with border
+  .btn-danger       red
+  .btn-sm           small size
+  .btn-lg           large size
+  .btn-full         width 100%
+
+CARDS:
+  .card             main card container
+  .card-hdr         card header with left border accent
+  .card-body        card body with padding
+
+FORM ELEMENTS:
+  .fg               form group wrapper
+  .fl               form label
+  .fi               form input/textarea/select
+
+ALERTS:
+  .box-warn         red warning box
+  .box-info         yellow info box
+  .box-success      green success box
+
+ICONS: ALL SVG INLINE — NO font-awesome anywhere
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+4. FILE STRUCTURE
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+/
+├── index.php              Landing page (phase-aware hero)
+├── sell.php               Main sell + migration wizard
+├── dashboard.php          User dashboard
+├── track.php              Order tracking
+├── refund.php             Refund requests (2 tabs: sell / migration)
+├── login.php
+├── register.php
+├── verify.php             Email OTP verification
+├── forgot-password.php
+├── profile.php
+├── kyc.php                KYC (only visible if admin enables for user)
+├── pay-fee.php            Custom fee payment page
+├── terms.php              Terms of Service (800+ words)
+├── privacy-policy.php     Privacy Policy (800+ words)
+├── refund-policy.php      Refund Policy (800+ words)
+├── maintenance.php        Maintenance page (shown when site_maintenance=1)
+├── 404.php                404 page
+├── .htaccess              Apache config + clean URLs + 404 routing
+├── database.sql           Full schema
+├── database_update.sql    Safe ALTER statements
+├── api/
+│   ├── config.php         DB connection, constants, helpers
+│   ├── functions.php      All functions (getPhase, SMTP, emails, etc.)
+│   ├── nav.php            Navigation (SVG only, KYC button conditional)
+│   ├── footer.php         Professional footer (NO logout link)
+│   ├── auth.php           Login/logout/session API
+│   ├── submit-order.php   Sell order submission
+│   ├── submit-migration.php  Migration request submission
+│   ├── gen-payment.php    Generate ETH payment address
+│   ├── eth-price.php      Live ETH price endpoint
+│   ├── order-status.php   Track order/migration by ID
+│   ├── refund.php         Refund request API
+│   ├── kyc-submit.php     KYC document submission
+│   ├── pay-fee-submit.php Custom fee payment proof
+│   └── user-profile.php  Profile + wallet management
+├── admin/
+│   ├── dashboard.php
+│   ├── orders.php         Sell orders + migrations tabs
+│   ├── order-detail.php
+│   ├── users.php
+│   ├── user-detail.php    With custom fee + KYC sections per user
+│   ├── settings.php       Phase + SMTP + general settings with test email
+│   ├── refunds.php
+│   ├── kyc-review.php
+│   ├── email-templates.php
+│   ├── send-email.php
+│   ├── login.php
+│   ├── logout.php
+│   └── includes/
+│       ├── head.php
+│       └── sidebar.php
+├── assets/
+│   ├── css/style.css
+│   └── js/app.js
+└── uploads/
+    └── .htaccess          Block PHP execution
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+5. PAGE-BY-PAGE DESIGN SPECIFICATIONS
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+── INDEX.PHP (Landing Page) ──────────────────────────────────────────────────
+
+Layout: Full-screen hero + sections below
+
+HERO SECTION:
+  - Left col: Eyebrow tag (live dot) + H1 (big, gradient on key words) + subtitle + 2 CTA buttons + stats row
+  - Right col: "Hero Card" with countdown, token price, key details, progress bar, CTA button
+  - Background: Radial gradient glow from top, dark bg
+  - H1 size: clamp(40px, 6vw, 70px), Syne font, weight 900
+  - OLD PHASE H1: "Sell Your DGX Tokens"
+  - NEW PHASE H1: "Sell or Migrate Your DGX Tokens Before Deadline"
+  - Stats row: Distributed $, Networks, Delivery time, Live ETH price
+
+HERO CARD (right side):
+  - Countdown timer (server timestamp, no fake JS)
+  - Token price display ($0.0735)
+  - Key details table (min, max, fee, delivery, deadline)
+  - Distribution progress bar (dist_usd / target_usd)
+  - Single CTA button
+
+CHOOSE SECTION (NEW PHASE ONLY):
+  - H2: "Choose Your Path"
+  - 2 cards side by side:
+    Card 1: SELL TOKENS — green icon, "Earn USDT" badge
+      Details: price/token, fee 0.48-0.50 ETH, min/max, delivery 12h, 5 networks
+    Card 2: MIGRATE TO MAINNET — purple icon  
+      Details: FREE, 1K-100M tokens, 3-9 months delivery, EVM address required
+  - Warning banner: tokens locked until 2030 if not sold/migrated by deadline
+
+HOW IT WORKS SECTION:
+  - 4 numbered steps with gradient circles
+  - Step 1-4 different content for old vs new phase
+
+FEATURES SECTION:
+  - 3x2 grid of feature cards
+  - Each: gradient icon background, title, description
+  - Features: Secure, Live ETH Pricing, 5 Networks, Fast Delivery, Tracking, Transparency
+
+CTA BANNER:
+  - Full-width gradient card
+  - "Don't Miss the Deadline" (new) / "Ready to Sell?" (old)
+  - 2 buttons: main action + secondary
+
+── SELL.PHP ──────────────────────────────────────────────────────────────────
+
+NETWORK CARDS: Use real blockchain logo images (not SVG circles):
+  - ETH/ERC20: https://cryptologos.cc/logos/ethereum-eth-logo.png
+  - BEP20/BSC: https://cryptologos.cc/logos/bnb-bnb-logo.png
+  - TRC20/TRON: https://cryptologos.cc/logos/tron-trx-logo.png
+  - SOL: https://cryptologos.cc/logos/solana-sol-logo.png
+  - TON: https://cryptologos.cc/logos/toncoin-ton-logo.png
+
+OLD PHASE UI (6 wizard steps):
+  Step 1: Fixed order details (50K DGX, your USDT amount, fee %)
+  Step 2: Select network (5 cards with real logos)
+  Step 3: Enter wallet address (with format validation)
+  Step 4: Send DGX to contract + upload screenshot
+  Step 5: Generate ETH payment address + upload fee proof + name signature
+  Step 6: Success screen with tracking ID
+
+NEW PHASE UI:
+  ACTION CHOICE SCREEN:
+    - "What would you like to do?"
+    - Card 1: SELL (Earn USDT) — shown first, prominent
+    - Card 2: MIGRATE (Free mainnet transfer) — shown second
+
+  SELL WIZARD (6 steps, same as above but with variable amount):
+    Step 1: Token amount input (100K-5M) with quick presets + real-time USDT calc
+    Step 2: Select network (real logo images)
+    Step 3: Enter wallet address
+    Step 4: Send DGX tokens to contract + screenshot
+    Step 5: Pay ETH fee (generate address + QR) + fee proof + legal confirmation
+    Step 6: Success
+
+  MIGRATE WIZARD (4 steps):
+    Step 1: Token amount + send DGX to contract + screenshot
+    Step 2: Enter EVM address (0x... validation)
+    Step 3: Review + submit
+    Step 4: Success screen with migration tracking ID
+
+IMPORTANT BEHAVIORS:
+  - Page refresh = stay on same wizard step (use sessionStorage)
+  - Live ETH price fetched from api/eth-price.php every 60 seconds
+  - Fee shown as exact 8 decimal ETH
+  - "FEE PAID — SUBMIT PROOF" button appears ONLY after "Generate Address" clicked
+  - Fee proof upload section appears ONLY after fee paid button clicked
+  - Name signature field: label = "ENTER YOUR NAME" with ⓘ icon hover showing tooltip
+    "Your name acts as a digital signature confirming you agree to all legal pages"
+  - Agreement checkbox must be checked before submit
+  - Live transaction popup (bottom-left): show fake recent sells with Pakistani names
+
+── REFUND.PHP ────────────────────────────────────────────────────────────────
+
+Header: "Request a Refund" — simple, centered
+TWO TABS:
+  Tab 1: "Sell Order Refund"
+    - Lists user's pending/reviewing SELL orders
+    - Click order → form slides open below
+    - Form: reason dropdown chips + textarea + wallet address field
+    - Submit → api/refund.php with type='sell'
+    - Below: "My Sell Order Refund Requests" history table
+
+  Tab 2: "Migration Refund"  
+    - Lists user's pending/reviewing MIGRATION requests
+    - Same pattern
+    - Submit → api/refund.php with type='migration'
+    - Below: "My Migration Refund Requests" history table
+
+DO NOT SHOW: No "58% deduction" or any deduction amount at TOP of page
+  (Refund policy details are in /refund-policy.php)
+  Only show: "Our team reviews refund requests within 24-48 hours"
+  At bottom of form: small note "Please read our Refund Policy before submitting"
+
+── DASHBOARD.PHP ─────────────────────────────────────────────────────────────
+
+Top: Welcome hero card
+  - Avatar circle with initial, name, email
+  - Badge: user level, verified status, current phase info
+  - If NEW PHASE: countdown banner "X days until sell window closes"
+  - Token price badge, ETH price badge
+
+Stats grid (6 cards):
+  Total Orders | Pending | Reviewing | Approved | Completed | Rejected
+  + Total USDT earned
+
+Quick actions (4 buttons):
+  Sell Tokens | Track Order | Request Refund | Edit Profile
+
+Recent Orders table (last 6)
+
+── TRACK.PHP ─────────────────────────────────────────────────────────────────
+
+Simple page:
+  - Search input for tracking ID
+  - After search: show order details card with progress bar
+  - Handle both SELL orders and MIGRATION requests
+  - Sell: show tokens, USDT, network, delivery, status
+  - Migration: show tokens, EVM address, status, expected delivery info
+
+── KYC.PHP ───────────────────────────────────────────────────────────────────
+
+ONLY accessible if admin has set kyc_required=1 for this user
+If kyc_required=0 → redirect to dashboard
+
+4-step wizard:
+  Step 1: Personal Info
+    - First Name, Last Name
+    - Date of Birth (max date = today-18years, must validate age >= 18)
+    - Nationality, Phone (with country code)
+    
+  Step 2: Residential Address
+    - Address Line 1, Address Line 2 (optional)
+    - City, State/Region, Postal Code
+
+  Step 3: Identity Document
+    - Document type: National ID / Passport / Driver's License
+    - Document number, Expiry date
+    - Front photo upload (clear, no glare, all corners)
+    - Back photo upload (for ID/license)
+    
+  Step 4: Selfie with Document
+    - Hold document next to face, both clearly visible
+    - Good lighting required
+    - Warning: falsification = permanent ban + authorities
+
+Age enforcement: JS validation + PHP double-check
+Show warning if age < 18: "You must be at least 18 years old"
+
+── LEGAL PAGES (terms.php, privacy-policy.php, refund-policy.php) ────────────
+
+DESIGN:
+  - Max-width 780px, centered
+  - Top: colored badge tag + H1 + last updated date + divider line
+  - Each section: numbered badge (1,2,3...) + H2 title + paragraph text
+  - Font: 14px body text, line-height 1.85 for readability
+  - Bottom: contact info card
+
+CONTENT REQUIREMENTS (each page 800-1000 words minimum):
+
+TERMS OF SERVICE — 12 sections:
+  1. Acceptance of Terms
+  2. Platform Description
+  3. Eligibility (18+ required)
+  4. Transaction Terms & Fees (non-refundable ETH fee, exact 8-decimal requirement)
+  5. Order Processing & Delivery
+  6. Token Migration Terms (30 April deadline, lock until 2030)
+  7. Prohibited Activities
+  8. Refund Policy Summary
+  9. Limitation of Liability
+  10. Privacy & Data
+  11. Amendments & Termination
+  12. Governing Law
+
+PRIVACY POLICY — 10 sections:
+  1. Introduction
+  2. What We Collect (account info, transaction data, KYC docs, IP, device, uploaded files)
+  3. How We Use It
+  4. Email Communications (includes IP, location, device, time in every email)
+  5. Data Sharing (only necessary third parties: NOWPayments, ipinfo.io)
+  6. Data Retention (5 years for transactions/KYC)
+  7. Security (AES-256, HTTPS, bcrypt, HTTP-only cookies)
+  8. Your Rights
+  9. Cookies (session only, no tracking)
+  10. Changes
+
+REFUND POLICY — 10 sections:
+  Summary box at top with key bullets
+  1. Overview
+  2. Eligible Orders (pending/reviewing ONLY)
+  3. Non-Refundable Items (ETH fee ALWAYS non-refundable, completed orders)
+  4. Sell Order Refund Process
+  5. Migration Cancellation Process
+  6. Rejection Reasons
+  7. Refund Timeline (3-7 business days after approval)
+  8. Order Rejection vs Refund
+  9. Disputes
+  10. Policy Amendments
+
+── NAVIGATION (api/nav.php) ──────────────────────────────────────────────────
+
+Left: Logo (DGX Token text with colored accent)
+Middle: Home | Sell | Track (links)
+Right (logged out): Login | Register buttons
+Right (logged in):
+  - "Verify Identity" button (ONLY if kyc_required=1 AND status != approved) with pulse animation
+  - Dashboard button
+  - Logout icon button (SVG icon only, no text)
+  - NO KYC link in regular nav
+
+── FOOTER (api/footer.php) ───────────────────────────────────────────────────
+
+4-column grid:
+  Col 1: Logo + tagline + email icon
+  Col 2: Platform links (Home, Sell/Migrate, Track Order, Dashboard)
+  Col 3: Support (Contact, Refund, Order Status)
+  Col 4: Legal (Terms, Privacy, Refund Policy)
+
+Bottom bar: Copyright + Terms | Privacy | Refund links + email
+
+NO LOGOUT LINK in footer
+NO KYC LINK in footer
+Professional corporate style
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+6. EMAIL SYSTEM (SMTP)
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+SMTP Implementation: socket-based (stream_socket_client), NOT PHP mail()
+Settings: smtp_host, smtp_port (587/465), smtp_user, smtp_pass, smtp_from, smtp_name, smtp_enc
+
+Every sent email footer MUST include:
+  - IP address
+  - Location (city, country from ipinfo.io)
+  - Device name
+  - UTC time + user's local time (from timezone)
+
+Email Templates:
+  phase2_launch    → sent to ALL verified users when new phase starts
+                     Content: Sell FIRST (price, fee, delivery, min/max)
+                     THEN Migration (free, 3-9 months, EVM address)
+  order_confirmed  → after sell order submitted
+  order_approved   → when admin approves
+  order_completed  → when USDT sent
+  order_rejected   → when rejected
+  migration_submitted → after migration request
+  kyc_required     → when admin enables KYC for user
+  kyc_approved     → after KYC approved
+  kyc_rejected     → with reason
+  custom_fee       → when admin sets custom fee
+  refund_submitted → after refund request
+  smtp_test        → test email
+
+Phase Launch Email Trigger (no cron needed):
+  - Call triggerDailyEmail() at top of dashboard.php, sell.php
+  - Function checks: is it new phase? Already sent today? Time >= 14:00 PKT?
+  - If all yes: send phase2_launch to all verified users (once per day)
+  - Store flag in DB: settings table key = 'daily_email_sent_YYYYMMDD'
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+7. ADMIN PANEL
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Login: /admin/ → /admin/login.php
+Default: admin / admin123 (bcrypt hash in DB settings)
+
+admin/settings.php sections:
+  1. Phase & Sell Window
+     - Phase Mode (auto/force old/force new)
+     - p2_price, p2_min, p2_max, p2_fee_min, p2_fee_max, p2_delivery
+     - target_usd, dist_usd, site_url
+
+  2. General Settings
+     - token_price, fee_pct (old phase)
+     - token_contract address
+     - custom_deposit_address (fallback for fee payments)
+     - cmc_api_key (with test button → shows live ETH price)
+     - nowpayments_key, nowpayments_enabled
+     - ipinfo_token
+
+  3. SMTP Email Settings (dedicated section)
+     - smtp_host, smtp_port (dropdown: 587/465/25)
+     - smtp_enc (dropdown: STARTTLS/SSL/None)
+     - smtp_user, smtp_pass
+     - smtp_from, smtp_name
+     - "Test Connection Only" button → tests socket connect
+     - "Send Test Email" input + button → sends to specified email
+     - Result shown inline in green/red
+
+  4. Maintenance Mode
+     - Toggle button in header of settings page
+     - site_maintenance = 0/1 in DB
+     - When ON: all non-admin URLs redirect to /maintenance.php
+
+  5. Admin Credentials
+     - email, new password + confirm
+
+admin/user-detail.php — MUST HAVE:
+  KYC Section:
+    - Current kyc_required status (on/off toggle buttons)
+    - Current kyc_status (none/pending/reviewing/approved/rejected)
+    - If submitted: show document links (front, back, selfie)
+    - Toggle: Required / Not Required → save to DB
+    - When set to Required → user sees "Verify Identity" in nav
+    - When removed → button disappears from user's nav
+
+  Custom Fee Section (separate from KYC):
+    - Form: ETH amount, ETH address, message for user
+    - "Set Custom Fee + Send Email" button
+    - When set → user sees custom fee banner on sell page + email sent
+    - View payment proof link (if uploaded)
+    - "Mark as Paid" button
+    - "Remove Custom Fee" button
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+8. DATABASE SCHEMA
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+tables: users, otp_codes, orders, migration_requests, refund_requests, 
+        kyc_submissions, settings, email_templates, admin_users
+
+users columns to ADD (ALTER TABLE):
+  kyc_required       TINYINT(1) DEFAULT 0
+  kyc_status         ENUM('none','pending','reviewing','approved','rejected') DEFAULT 'none'
+  custom_fee_required TINYINT(1) DEFAULT 0
+  custom_fee_eth     DECIMAL(18,8)
+  custom_fee_address VARCHAR(255)
+  custom_fee_message TEXT
+  custom_fee_paid    TINYINT(1) DEFAULT 0
+  custom_fee_proof   VARCHAR(255)
+
+orders columns to ADD:
+  phase         VARCHAR(10) DEFAULT 'old'
+  ss_tok        VARCHAR(255)   (token screenshot filename)
+  ss_fee        VARCHAR(255)   (fee screenshot filename)
+  location      VARCHAR(255)
+  confirm_name  VARCHAR(120)   (signature name from user)
+
+refund_requests columns to ADD:
+  refund_type   ENUM('sell','migration') DEFAULT 'sell'
+  order_ref_id  INT UNSIGNED
+
+migration_requests (CREATE IF NOT EXISTS):
+  id, user_id, order_id (unique, MIG-XXXX-timestamp), token_amount,
+  evm_address, screenshot, status (pending/reviewing/approved/rejected/completed),
+  admin_note, ip_address, device, location, created_at, updated_at
+
+settings key-value store — required keys:
+  phase_mode, p2_price, p2_min, p2_max, p2_fee_min, p2_fee_max, p2_delivery
+  target_usd, dist_usd, site_url, site_maintenance
+  token_price, fee_pct, token_contract, custom_deposit_address
+  cmc_api_key, nowpayments_key, nowpayments_enabled, ipinfo_token
+  smtp_host, smtp_port, smtp_user, smtp_pass, smtp_from, smtp_name, smtp_enc
+  admin_email, admin_password
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+9. .HTACCESS CLEAN URL ROUTING
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Domain: https://d0g-x.xyz
+
+URL Mappings:
+  /              → index.php
+  /sell          → sell.php
+  /dashboard     → dashboard.php
+  /track         → track.php
+  /refund        → refund.php
+  /login         → login.php
+  /register      → register.php
+  /verify        → verify.php
+  /forgot-password → forgot-password.php
+  /profile       → profile.php
+  /kyc           → kyc.php
+  /pay-fee       → pay-fee.php
+  /terms         → terms.php
+  /privacy-policy → privacy-policy.php
+  /refund-policy  → refund-policy.php
+
+Maintenance Mode:
+  If maintenance.flag file exists in root OR DB setting site_maintenance=1
+  → ALL non-admin URLs → /maintenance.php (302 redirect)
+  Except: /admin/* and /assets/* and /api/*
+
+404:
+  Unknown URLs → /404.php
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+10. SELL PAGE — STEP-BY-STEP FLOW (COMPLETE)
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+SELL WIZARD STEPS:
+
+STEP 1 — Token Amount (NEW PHASE) or Order Info (OLD PHASE)
+  NEW: Number input, min=100000 max=5000000
+       Preset buttons: 100K 250K 500K 1M 2.5M 5M
+       Live calc: X tokens × $0.0735 = $Y USDT
+       Estimated fee: 0.48–0.50 ETH shown
+  OLD: Display fixed: 50,000 DGX, your USDT = 50000 × token_price
+       Show fee % and estimated ETH fee (live calculation)
+
+STEP 2 — Select Network
+  5 cards with real blockchain logos:
+  TRC20 (Tron), ERC20 (Ethereum), BEP20 (BSC), SOL (Solana), TON
+  Card shows: logo image, network name, chain name
+  Selected: highlighted border + checkmark
+
+STEP 3 — Wallet Address
+  Input for USDT receiving address
+  Live format validation per network (regex)
+  Auto-fill if user has saved wallet for this network
+  Warning: wrong address = irretrievable funds
+
+STEP 4 — Send DGX Tokens
+  Show: contract address with copy button + QR code
+  Send exactly [amount] DGX to this contract address
+  Upload: token transfer screenshot (required)
+
+STEP 5 — Pay ETH Fee
+  Show: fee amount (exact 8 decimals)
+  Generate Address button → calls api/gen-payment.php
+  After generate: show address + copy + QR
+  Show: "Send [fee] ETH + 0.01% extra margin"
+  Example: 0.48000000 + 0.01% = 0.48004800 ETH
+  Live rate display: $X per ETH
+  "FEE PAID — SUBMIT PROOF" green button (shown after generate)
+  After clicking → show fee screenshot upload zone
+  ENTER YOUR NAME field (digital signature)
+  Agreement checkbox (required)
+  Submit Order button
+
+STEP 6 — Success
+  Green check animation
+  Tracking ID displayed (big, monospace)
+  "Track Order" + "New Order" buttons
+
+MIGRATE WIZARD STEPS:
+
+STEP 1 — Amount + Screenshot
+  Info: Free migration, 3-9 months, 30 Apr deadline
+  Token amount input (1,000 - 100,000,000)
+  Send tokens to contract address
+  Upload: transfer screenshot
+
+STEP 2 — EVM Address  
+  Input: 0x... format only
+  Live validation: /^0x[a-fA-F0-9]{40}$/
+  Info: You'll receive on DOG-X mainnet after launch
+
+STEP 3 — Review + Submit
+  Summary: tokens, EVM address
+  Final warning about deadline
+
+STEP 4 — Success
+  Migration tracking ID (MIG-XXXX-timestamp)
+  "Tokens sent to EVM within 3-9 months after May 2027 launch"
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+11. API ENDPOINTS
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+All return JSON: { ok: true/false, ... }
+
+POST api/auth.php?action=login     → { ok, message, redirect }
+POST api/auth.php?action=register  → { ok, message }
+GET  api/auth.php?action=logout    → redirect to /
+POST api/auth.php?action=verify    → { ok, message }
+
+POST api/submit-order.php          → { ok, order_id, error }
+POST api/submit-migration.php      → { ok, order_id, error }
+POST api/gen-payment.php           → { ok, address, eth_amt, eth_price, error }
+GET  api/eth-price.php             → { ok, price, change, src }
+GET  api/order-status.php?id=XXX   → { ok, type, order:{...} }
+
+POST api/refund.php                → { ok, error } (action=submit)
+GET  api/refund.php?action=my_refunds → { ok, list:[...] }
+
+POST api/kyc-submit.php            → { ok, error }
+POST api/pay-fee-submit.php        → { ok, error }
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+12. CRITICAL RULES (DO NOT VIOLATE)
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+1. EVERY PHP file must start with:
+   require_once 'api/config.php';
+   require_once 'api/functions.php';
+
+2. EVERY public page (not API) must call checkMaintenance() after includes
+
+3. NO Font Awesome — SVG inline only everywhere
+
+4. KYC button in nav: ONLY if getUserKyc($uid)['required'] === true
+   AND status !== 'approved'
+   
+5. KYC page: redirect to dashboard if kyc_required !== 1
+
+6. Footer: NO logout link, NO KYC link
+
+7. Refund page: NO deduction % shown in page header
+
+8. SMTP: Use stream_socket_client, NOT php mail()
+   Support STARTTLS (port 587) and SSL (port 465)
+
+9. All API files: ob_start() + header('Content-Type: application/json')
+   + set_error_handler to return JSON not HTML errors
+
+10. Uploads: validate MIME type (jpg/png/webp/gif only), max 8MB
+    Store in /uploads/ directory, prevent PHP execution via .htaccess
+
+11. All user input: htmlspecialchars() before output (use h() helper)
+
+12. Passwords: password_hash() with PASSWORD_BCRYPT
+
+13. Phase constants: P2_START_UTC = 1745002800, P2_END_UTC = 1746032399
+    These are UTC timestamps. PKT = UTC+5.
+
+14. Sell before migration: In all email and UI copy, SELL is mentioned
+    first, MIGRATION second.
+
+15. Admin settings → SMTP section must have:
+    - "Test Connection" button (only checks socket, no email sent)
+    - "Send Test Email" button with email input (sends actual email to that address)
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+13. LIVE TRANSACTION POPUP (sell.php)
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Bottom-left fixed position popup showing fake recent transactions
+Names: Ahmed K., Sara M., Usman T., Fatima A., Bilal R., Zara H., etc.
+Amounts: 70% show 100,000 DGX, 24% show 150K-600K, 6% show 750K-5M
+Shows for 3.5 seconds, hides, reappears every 8-12 seconds
+Has: green pulsing dot + "Live Transaction" label + name + amount + "just now"
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+14. MAINTENANCE + 404 PAGES
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+maintenance.php:
+  - Standalone page (no nav/footer needed, no DB required)
+  - Dark theme matching platform colors
+  - Spinning gear SVG animation
+  - "We'll Be Back Shortly" heading
+  - Animated progress bar
+  - "All orders and funds are completely safe"
+  - Contact email
+
+404.php:
+  - Includes nav.php + footer.php
+  - Big "404" gradient number
+  - "Page Not Found"
+  - Links to: Home, Sell, Track, Dashboard
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+15. INSTALLATION STEPS
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+1. Upload all files to public_html/ via Hostinger File Manager or FTP
+2. Import database.sql via phpMyAdmin (full schema)
+3. Run database_update.sql (ALTER statements for new columns)
+4. Edit api/config.php: set DB credentials
+5. Visit /admin/ → login with admin/admin123 → change password immediately
+6. In Admin Settings → SMTP: configure email settings → test
+7. In Admin Settings → General: set token_contract address
+8. Ensure /uploads/ directory has write permissions (chmod 755)
+9. /uploads/.htaccess must block PHP execution
+10. Test: register → verify email → sell order → check email received
+
+════════════════════════════════════════════════════════════════════════════════
